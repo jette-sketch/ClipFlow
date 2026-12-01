@@ -77,9 +77,11 @@ def signed_update(secret: str, update_id: int, chat_id: int, user_id: int, raw: 
 
 def authorize_update(secret: str, expected_chat: int, expected_sender: int, payload: dict) -> bool:
     try:
-        uid, chat, sender = (int(payload[k]) for k in ('update_id','chat_id','sender_id'))
+        uid, chat, sender = (payload[k] for k in ('update_id','chat_id','sender_id'))
         raw = payload['text']
         sig = payload['signature']
+        if any(type(value) is not int for value in (uid, chat, sender)):
+            return False
         if uid < 0 or chat != expected_chat or sender != expected_sender:
             return False
         return isinstance(raw, str) and isinstance(sig,str) and hmac.compare_digest(
